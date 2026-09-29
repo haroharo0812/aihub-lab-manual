@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIハブ実験ラボ手順書 — 管理部門ドキュメント支援パック</title>
+<style>
+  :root{
+    --ink:#1f2937; --sub:#4b5563; --line:#d1d5db; --bg:#f7f7fa; --card:#ffffff;
+    --accent:#5b21b6; --accent-l:#f0ebfa; --navy:#3b0764;
+    --ok:#166534; --ok-bg:#dcfce7; --mid:#92400e; --mid-bg:#fef3c7;
+    --ng:#6b7280; --ng-bg:#e5e7eb; --fix:#b91c1c; --fix-bg:#fee2e2;
+    --free:#065f46; --free-bg:#d1fae5; --pay:#9a3412; --pay-bg:#ffedd5;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"Yu Gothic UI","Meiryo","Hiragino Sans",sans-serif; color:var(--ink); background:var(--bg); line-height:1.8; font-size:15px;}
+  header{background:linear-gradient(135deg,#2e1065 0%,#6d28d9 100%); color:#fff; padding:34px 24px 26px;}
+  header h1{margin:0 0 8px; font-size:25px;}
+  header .lead{opacity:.92; font-size:14px; max-width:980px;}
+  header .meta{margin-top:12px; font-size:12.5px; opacity:.85;}
+  main{max-width:1080px; margin:0 auto; padding:24px 20px 80px;}
+  section{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:26px 28px; margin:22px 0;}
+  h2{font-size:20px; color:var(--navy); border-left:6px solid var(--accent); padding-left:12px; margin:6px 0 16px;}
+  h3{font-size:16.5px; color:var(--accent); margin:24px 0 8px; border-bottom:1px dashed var(--line); padding-bottom:4px;}
+  h4{font-size:15px; margin:18px 0 6px; color:var(--navy);}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0; padding-left:24px;}
+  li{margin:5px 0;}
+  a{color:var(--accent); text-decoration:none;}
+  a:hover{text-decoration:underline;}
+  table{border-collapse:collapse; width:100%; margin:12px 0; font-size:13.5px; background:#fff;}
+  th,td{border:1px solid var(--line); padding:7px 10px; vertical-align:top; text-align:left;}
+  th{background:var(--accent-l); color:var(--navy); font-weight:600;}
+  .tw{overflow-x:auto;}
+  .badge{display:inline-block; font-size:11px; font-weight:600; border-radius:4px; padding:1px 7px; margin-left:4px; white-space:nowrap; vertical-align:middle;}
+  .b-ok{color:var(--ok); background:var(--ok-bg);}
+  .b-mid{color:var(--mid); background:var(--mid-bg);}
+  .b-ng{color:var(--ng); background:var(--ng-bg);}
+  .b-free{color:var(--free); background:var(--free-bg);}
+  .b-pay{color:var(--pay); background:var(--pay-bg);}
+  .note{background:#f5f3ff; border-left:4px solid var(--accent); padding:10px 14px; border-radius:0 6px 6px 0; margin:12px 0; font-size:13.5px;}
+  .warn{background:#fff7ed; border-left:4px solid #ea580c; padding:10px 14px; border-radius:0 6px 6px 0; margin:12px 0; font-size:13.5px;}
+  .danger{background:var(--fix-bg); border-left:4px solid var(--fix); padding:10px 14px; border-radius:0 6px 6px 0; margin:12px 0; font-size:13.5px;}
+  pre{background:#1e1b2e; color:#e9e4f5; border-radius:8px; padding:14px 16px; overflow-x:auto; font-size:12.8px; line-height:1.65; white-space:pre-wrap;}
+  code{font-family:Consolas,"Courier New",monospace;}
+  p code, li code, td code{background:#efeaf7; color:#3b0764; padding:1px 5px; border-radius:4px; font-size:12.5px;}
+  .toc{columns:2; column-gap:32px; font-size:14px;}
+  .toc li{break-inside:avoid;}
+  .step{display:inline-block; background:var(--accent); color:#fff; border-radius:5px; font-size:12px; font-weight:700; padding:2px 9px; margin-right:8px; vertical-align:middle;}
+  .flow{background:#faf9fd; border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:10px 0; font-size:13.5px; line-height:2;}
+  .flow b{color:var(--navy);}
+  .check li{list-style:none; margin-left:-18px;}
+  .check li::before{content:"☐ "; color:var(--accent); font-weight:700;}
+  footer{max-width:1080px; margin:0 auto; padding:0 20px 40px; color:var(--sub); font-size:12.5px;}
+  .small{font-size:12.5px; color:var(--sub);}
+  @media (max-width:760px){ .toc{columns:1;} section{padding:18px 16px;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>AIハブ実験ラボ手順書 — 管理部門ドキュメント支援パック</h1>
+  <div class="lead">個人検証環境(Microsoft 365 Business Premium + M365 Copilot 各1席)で、Power Platform AIハブのカスタムプロンプトを核にした「プロンプト3種+エージェント+エージェントフロー+統制棚卸し+費用実測」の複合構成を一気通貫で構築する手順書。題材は空調設備業の管理部門で実際に使われるものを想定(参照系・人が最終判断・基幹非連携)。</div>
+  <div class="meta">作成日: 2026-08-29 ｜ 技術前提: Microsoft Learn公式ドキュメント(2026年8月時点)をマルチエージェント調査5方面で収集し、敵対的検証24クレーム全confirmedで確定 ｜ バッジ: <span class="badge b-ok">公式確認済</span> <span class="badge b-free">無償(確認済)</span> <span class="badge b-pay">課金リスク</span> <span class="badge b-ng">未確認=実測対象</span> ｜ 注意: 画面名は英語版Learn準拠。日本語UIでは表記が異なる場合がある(確認済みの日本語名は併記)</div>
+</header>
+<main>
+
+<section id="overview">
+<h2>0. 完成形と、この演習で得られるもの</h2>
+<p><b>作るもの: 「管理部門ドキュメント支援パック」</b>——工事打合せ議事録・点検報告書・経費申請という管理部門の3つの定番文書を、ボタン誘導+チャットの複合エージェントで処理する一式。</p>
+<div class="flow">
+<b>プロンプト①「議事録整理」</b>: 工事打合せ議事録(テキスト)→決定事項・宿題・期限をJSONで構造化抽出<br>
+<b>プロンプト②「点検報告書レビュー」</b>: 点検報告書(テキスト)→要約+異常・要フォロー箇所の抽出<br>
+<b>プロンプト③「旅費規程照合」</b>: 経費申請内容→Dataverseの規程テーブルをナレッジ(RAG)に使い、妥当性の下書き判定<br>
+<b>エージェント</b>: 3プロンプトをツールとして搭載し、ボタン誘導トピック+生成オーケストレーションの複合UI(実戦投入済みの型)<br>
+<b>エージェントフロー</b>: 議事録の抽出結果をSharePointリストへ書き戻し+承認アクションで「人が最終確定」<br>
+<b>統制棚卸し</b>: AIハブ関連の管理設定チェックリスト(=参画先で使える「設定一覧」の雛形)<br>
+<b>費用実測</b>: 無償境界を自分のテナントで実地確認し記録(=参画先の「どういう設定・費用になるか」に実測で答える武器)
+</div>
+<h3>この演習が「面倒」である理由(=価値がある理由)</h3>
+<ul>
+  <li>プロンプト単体でなく、<b>JSON出力の固定・Dataverseナレッジ・エージェント統合・フロー書き戻し・承認・統制・課金</b>という全レイヤーを1周する。</li>
+  <li>各ステップに<b>「無償/課金」の境界確認</b>が仕込んであり、完走すると費用境界の実測記録が手元に残る。</li>
+  <li>成果物(棚卸しリスト・実測記録・プロンプト3本)が、そのまま参画先のAIハブお膳立ての部品になる。</li>
+</ul>
+<div class="note"><b>技術前提の確定事項(要点)</b>: ①AI Builderクレジットのシード分は<b>2026年11月1日に削除</b>され、以後の通貨はCopilotクレジット(自動変換なし)。②<b>M365 Copilotライセンス保有者がエージェント経由で使う場合、AIツール(プロンプト)含む全課金イベントがNo charge</b>(2026-08-03版レート表・全行確認)。③エージェントフローのNo chargeは「エージェントがフローを呼び出したとき」トリガー限定。④プロンプトビルダー内テストとエージェントテストパネル経由のプロンプトは無料。⑤エージェントのツールとして追加したプロンプトは<b>画像/ドキュメント入力が未サポート</b>(テキスト入力で設計する)。——すべてMicrosoft Learn原文で検証済み。</div>
+</section>
+
+<section id="toc">
+<h2>目次</h2>
+<ol class="toc">
+  <li><a href="#billing-map">費用設計の地図(最初に読む)</a></li>
+  <li><a href="#step0">Step 0: 環境準備と事前設定確認</a></li>
+  <li><a href="#step1">Step 1: プロンプト①議事録整理(JSON出力)</a></li>
+  <li><a href="#step2">Step 2: プロンプト②報告書レビュー/③規程照合(Dataverseナレッジ)</a></li>
+  <li><a href="#step3">Step 3: エージェント組込み(ボタン+チャット複合)</a></li>
+  <li><a href="#step4">Step 4: エージェントフロー連携と承認(人が最終確定)</a></li>
+  <li><a href="#step5">Step 5: 費用境界の実測プロトコル</a></li>
+  <li><a href="#step6">Step 6: 統制設定の棚卸しチェックリスト</a></li>
+  <li><a href="#deploy">参画先展開時の読み替えメモ</a></li>
+  <li><a href="#unverified">未確認事項(実測で埋める項目)</a></li>
+  <li><a href="#sources">主要出典</a></li>
+</ol>
+</section>
+
+<section id="billing-map">
+<h2>1. 費用設計の地図(最初に読む)</h2>
+<p>この演習の全行動を「無償ゾーン」「No chargeゾーン」「課金リスクゾーン」に色分けしておく。<b>個人テナント(Business Premium+M365 Copilot)にはAI Builderシードクレジットが無く、AI Builderトライアルも2025年11月に廃止済み</b>のため、リスクゾーンに入るとクレジット不在でブロックされる(エラー: EntitlementNotAvailable / QuotaExceeded)——それ自体を実測する設計にしてある。</p>
+<div class="tw"><table>
+  <tr><th>行動</th><th>費用</th><th>根拠</th></tr>
+  <tr><td>プロンプトビルダー内の「テスト」実行</td><td><span class="badge b-free">無料</span></td><td>「Building custom and testing models (including prompts) doesn't require credits」<span class="badge b-ok">公式確認済</span></td></tr>
+  <tr><td>エージェントの<b>テストパネル</b>から起動したトピック/ツール内プロンプト</td><td><span class="badge b-free">無料</span></td><td>「Prompts in topics or actions triggered from the agent-embedded test panel are free」<span class="badge b-ok">公式確認済</span></td></tr>
+  <tr><td>公開後、<b>M365 Copilotライセンス保有の本人</b>がTeams/M365 Copilotからエージェントを利用(プロンプト・生成回答・エージェントアクション込み)</td><td><span class="badge b-free">No charge</span></td><td>課金レート表の全行が「M365 Copilot licensed user: No charge」(B2E・本人ID・フェアユース制限あり)<span class="badge b-ok">公式確認済</span></td></tr>
+  <tr><td>エージェントフローの<b>アクション</b>(「エージェントがフローを呼び出したとき」トリガー起動)</td><td><span class="badge b-free">No charge</span></td><td>同レート表脚注。他トリガーは標準課金<span class="badge b-ok">公式確認済</span>(8月の個人検証とも一致)</td></tr>
+  <tr><td><b>エージェントフロー内の「Run a prompt」ノード</b></td><td><span class="badge b-pay">課金リスク</span><span class="badge b-ng">実測対象</span></td><td>消費ルールは「エージェントフロー内のプロンプトはテスト実行でも常にCopilotクレジット消費」。一方M365 Copilot USLのNo charge範囲にAIツールが含まれるため適用関係が不明瞭→<b>Step 5で実測</b></td></tr>
+  <tr><td><b>クラシックフロー(手動トリガー等)からの「プロンプトを実行する」</b></td><td><span class="badge b-pay">課金必須</span></td><td>Power Automate文脈はAI Builderクレジット→Copilotクレジットの順に消費。M365 CopilotのNo chargeは「エージェントが呼び出すツール」限定で対象外<span class="badge b-ok">公式確認済</span>→クレジット不在ならブロック(これも実測)</td></tr>
+  <tr><td>Copilotクレジットの購入(参考)</td><td class="small">プリペイドパック25,000クレジット/月・$200(米ドル公式)、PAYG $0.01/クレジット</td><td><span class="badge b-ok">公式確認済</span>(日本円価格は未確認)。今回の演習では購入しない</td></tr>
+</table></div>
+<div class="danger"><b>設計原則(この地図からの帰結):</b> プロンプトは必ず<b>「エージェントのツール」として実行</b>し、フローには<b>プロンプトを置かない</b>(フローは書き戻し・承認などアクションだけを担当)。この分担にすると、構築から日常利用まで一貫して無償で回る。プロンプト消費レート(参考): Basic 0.1/Standard 1.5/Premium 10 Copilotクレジット per 1Kトークン。入力にはシステムメタプロンプト約1,200トークンが常時加算される。</div>
+</section>
+
+<section id="step0">
+<h2><span class="step">Step 0</span>環境準備と事前設定確認(所要: 30〜60分)</h2>
+<h3>0-1. 実施環境の選択</h3>
+<ul>
+  <li>プロンプト(AIハブ)の前提条件は3つ: <b>①環境が対応リージョン内、②Copilotクレジット(※M365 Copilot経由ならNo chargeで代替)、③環境にDataverseあり</b>。<span class="badge b-ok">公式確認済</span></li>
+  <li>推奨: 8月の検証で使った<b>個人検証環境(Dataverse付き)</b>をそのまま使う。新規に作る場合はPower Apps開発者プランの開発者環境(Dataverse付きで作成される)。環境種別による利用制限の明文は公式になし(開発者環境で動くかどうか自体が実測ポイント<span class="badge b-ng">未確認</span>)。</li>
+  <li>日本リージョン環境の場合、Azure OpenAIが米国ホストのため<b>「リージョン間のデータ移動」への同意が実質必須</b>(下の0-2)。</li>
+</ul>
+<h3>0-2. 管理設定の事前確認(PPACで4点)</h3>
+<p>Power Platform管理センター(<a href="https://admin.powerplatform.microsoft.com" target="_blank" rel="noopener">admin.powerplatform.microsoft.com</a>)で以下を確認する。これがStep 6の棚卸しリストの初回記入を兼ねる。</p>
+<div class="tw"><table>
+  <tr><th>#</th><th>場所(英語UI)</th><th>設定</th><th>この演習での値</th></tr>
+  <tr><td>1</td><td>Manage &gt; Environments &gt; 対象環境 &gt; <b>Generative AI features</b>カード &gt; Edit</td><td>Move data across regions / Bing search / Microsoft 365 services</td><td><b>Move data across regions=ON</b>(日本環境でプロンプトを使う前提)。Bing/M365 servicesは今回OFFでも可</td></tr>
+  <tr><td>2</td><td>同環境 &gt; Settings &gt; Product &gt; <b>Features</b></td><td>AI Builder配下の<b>「AI prompts」</b>トグル</td><td>ON(既定ON)。これがOFFだとプロンプト機能全体が使えない</td></tr>
+  <tr><td>3</td><td>同Features内</td><td><b>「Preview and experimental AI models」</b>(旧称AI Builder preview models)</td><td>ON(既定ON)。Claude系を試す場合に必須</td></tr>
+  <tr><td>4</td><td>同Features内</td><td><b>「External models」</b>(Anthropic/Mistral/xAI)</td><td>Claude系を試すならON+<b>M365管理センター側の許可も必要</b>(未許可だとトグルが見えても選択不可)<span class="badge b-ng">M365側の許可手順は実機確認</span></td></tr>
+</table></div>
+<h3>0-3. 日本リージョンで選べるモデル(2026-08-04版で確認)</h3>
+<div class="tw"><table>
+  <tr><th>モデル</th><th>課金階層</th><th>日本での提供</th><th>用途方針</th></tr>
+  <tr><td><b>GPT-4.1 mini(既定)</b></td><td>Basic(0.1/1Kトークン)</td><td>GA(cross-geo)</td><td><b>まずこれで全プロンプトを作る</b>(最安・十分)</td></tr>
+  <tr><td>GPT-4.1 / GPT-5 chat</td><td>Standard(1.5)</td><td>GA(cross-geo)</td><td>精度不足を感じた箇所だけ昇格</td></tr>
+  <tr><td>GPT-5 reasoning</td><td>Premium(10)・温度設定不可</td><td>GA(cross-geo)</td><td>規程照合で判定理由の質を比較したい時のみ</td></tr>
+  <tr><td>Claude Sonnet 4.6 / Opus 4.6</td><td>Standard / Premium</td><td>Experimental(cross-geo)・Anthropicホスト(Microsoft外、タグ非表示でも実験段階)</td><td>比較実験用(External models設定+M365側許可が前提)。2026年1月からAnthropicはMicrosoftサブプロセッサ</td></tr>
+  <tr><td>GPT-5.2/5.3・Grok 4.1 Fast</td><td>—</td><td>米国のみ(日本非提供)</td><td>対象外(Grokは本番非推奨の公式警告あり)</td></tr>
+</table></div>
+<h3>0-4. サンプルデータの準備</h3>
+<p>Step 1〜2で使うサンプル文書3点はこの手順書内に全文を用意した(コピペで使う)。加えてStep 4用にSharePointサイトへリスト「<b>議事録タスク</b>」を作成しておく: 列=タイトル(既定)/担当者(1行テキスト)/期限(日付)/出典会議(1行テキスト)/状態(選択肢: 未着手・対応中・完了)。</p>
+</section>
+
+<section id="step1">
+<h2><span class="step">Step 1</span>プロンプト①「議事録整理」— JSON出力の基本形(所要: 60〜90分)</h2>
+<h3>1-1. 作成場所</h3>
+<ol>
+  <li><a href="https://make.powerapps.com" target="_blank" rel="noopener">make.powerapps.com</a> で対象環境を選択 → 左ナビ「<b>AI hub(AIハブ)</b>」→「<b>Prompts(プロンプト)</b>」→「<b>Build your own prompt(独自のプロンプトの作成)</b>」。<span class="badge b-ok">公式確認済</span></li>
+  <li>左上の自動生成された名前を選択し「<b>P01_議事録整理</b>」に変更(命名規則を最初から入れるのが棚卸しの流儀)。</li>
+</ol>
+<h3>1-2. 指示文(コピペ用)</h3>
+<pre><code>あなたは空調設備工事会社の管理部門の事務スタッフです。
+以下の会議議事録から、次の3種類の情報を正確に抽出してください。
+
+1. 決定事項: 会議で確定した事項。決定していない議論中の項目は含めない。
+2. 宿題(アクションアイテム): 誰かが対応すべきタスク。担当者名と期限が
+   議事録に書かれている場合は必ずそのまま抽出する。書かれていない場合は
+   「記載なし」とする。推測で補わない。
+3. 次回会議: 次回の日時・場所が記載されていれば抽出する。
+
+注意:
+- 議事録に書かれていない情報を創作しない。
+- 金額・日付・人名は原文の表記のまま抽出する。
+- 判断に迷う項目は宿題側に含め、備考に「要確認」と書く。
+
+議事録本文:
+/議事録テキスト</code></pre>
+<p class="small">最終行の「/」で入力変数を挿入する: 「/」入力または「<b>Add content(コンテンツを追加する)</b>」→ Input区分の「<b>Text</b>」→ 名前を「議事録テキスト」に変更。<b>入力に指示文を含めることは公式に禁止</b>(セキュリティ上の理由)なので、指示は必ず指示文側に書く。<span class="badge b-ok">公式確認済</span></p>
+<h3>1-3. サンプル議事録(テスト用・コピペ)</h3>
+<pre><code>【定例工事打合せ議事録】
+件名: ○○ビル空調更新工事 第3回定例打合せ
+日時: 2026年8月26日(火) 10:00-11:30 / 場所: 現場事務所
+出席: 当社(佐藤所長、田中)、協力会社A社(鈴木)、ビル管理B社(高橋)
+
+1. 工程について
+・9月度の夜間作業は 9/12(金)、9/19(金)、9/26(金) の3回で確定した。
+・3階系統の室内機搬入は、エレベーター養生の都合により 9/19 に変更となった。
+・全体工程への影響はなしと佐藤所長より説明。
+
+2. 安全関係
+・前回指摘のあった開口部養生は 8/22 に是正完了(A社鈴木氏報告)。
+・9月の安全パトロールは 9/17(水) 14:00 に実施する。B社高橋氏も同行予定。
+
+3. 費用関係
+・追加となった3階分電盤周りの配線替え費用について、A社より見積 385,000円
+  (税別)が提出された。内容精査のうえ次回定例までに回答する(担当: 田中)。
+・産廃マニフェストの写しを月末までにB社へ提出すること(担当: A社鈴木氏、
+  期限: 8/29)。
+
+4. その他
+・テナント3社への工事案内文は田中が起案し、9/3までにB社高橋氏へ送付する。
+・次回定例: 2026年9月9日(火) 10:00 現場事務所</code></pre>
+<h3>1-4. モデルとJSON出力の設定</h3>
+<ol>
+  <li>ビルダー上部「<b>Model</b>」→ <b>GPT-4.1 mini</b>(既定のまま)。</li>
+  <li>右上の出力切替で「<b>JSON</b>」を選択 →「<b>Test(テスト)</b>」を実行<span class="badge b-free">無料</span> → 出力例から形式が「Auto detected」される。</li>
+  <li>JSON例を確認し、以下の構造になるよう必要なら手直しして「<b>Custom</b>」に固定(保存時点の形式が実行時に固定適用される<span class="badge b-ok">公式確認済</span>):</li>
+</ol>
+<pre><code>{
+  "決定事項": [ { "内容": "9月度の夜間作業は9/12、9/19、9/26の3回で確定", "備考": "" } ],
+  "宿題": [ { "タスク": "追加配線替え費用385,000円(税別)の見積回答", "担当者": "田中",
+              "期限": "次回定例まで", "備考": "" } ],
+  "次回会議": { "日時": "2026年9月9日(火) 10:00", "場所": "現場事務所" }
+}</code></pre>
+<ol start="4">
+  <li>テストを数回回し、<b>「創作していないか」を原文と突き合わせて確認</b>(期限のない宿題が「記載なし」になるか、金額表記が原文のままか)。テスト画面には予測消費クレジット数が表示される——0円で消費感覚を掴めるのはここだけなので記録しておく(Step 5の実測表へ)。</li>
+  <li>「<b>Save(保存)</b>」。プロンプトは<b>既定で非公開</b>(作成者のみ)。共有はしない(Step 6で共有統制を扱う)。</li>
+</ol>
+<div class="note"><b>チェックポイント:</b> ☐ JSON形式がCustom固定になっている ☐ 期限なし宿題が「記載なし」と出る ☐ 385,000円が原文表記のまま ☐ テスト時の予測クレジット数をメモした</div>
+</section>
+<section id="step2">
+<h2><span class="step">Step 2</span>プロンプト②「点検報告書レビュー」/③「旅費規程照合」(所要: 2〜3時間)</h2>
+
+<h3>2-1. プロンプト②「P02_点検報告書レビュー」(テキスト入力・ナレッジなし)</h3>
+<p>Step 1と同じ手順で新規作成。<b>エージェントのツールとして使うため入力はテキストのみ</b>(画像/ドキュメント入力はツール化したプロンプトで未サポート<span class="badge b-ok">公式確認済</span>)。</p>
+<pre><code>あなたは空調設備の保守点検部門の内勤スタッフです。
+以下の点検報告書を読み、管理部門向けに次の形式で整理してください。
+
+1. 要約: 3行以内。対象設備・実施内容・全体所見。
+2. 異常・要フォロー事項: 異常値、経過観察指示、部品交換推奨、期限付きの
+   対応事項をすべて列挙する。ひとつも無い場合は「なし」と明記する。
+3. 事務処理チェック: 報告書に記載漏れがないか確認する
+   (点検日、実施者名、対象機器の号機表記、次回点検予定の4点)。
+   欠けている項目名を列挙する。
+
+注意: 技術的な判断(異常かどうかの判定そのもの)は行わない。報告書に
+書かれた事実の整理のみを行い、原文にない情報を追加しない。
+
+報告書本文:
+/報告書テキスト</code></pre>
+<p>テスト用サンプル(フロン排出抑制法の簡易点検を模した文面・コピペ):</p>
+<pre><code>【空調設備 簡易点検記録】
+点検日: 2026年8月20日 / 実施者: 設備課 山本
+対象: 本社ビル 5F 空調機 PAC-5-2(パッケージエアコン 10馬力)
+
+・室外機外観: 東側パネルに軽微なさび。進行度は前回同様。経過観察とする。
+・異音、異常振動: なし
+・熱交換器の霜付き: なし
+・油にじみ: 冷媒配管接続部に油にじみ様の汚れを確認。ウエスで清拭のうえ
+  2週間後に再確認すること。再確認で汚れが再発する場合は詳細点検を手配。
+・フィルター: 目視で目詰まりあり。次回定期清掃(9月予定)で対応。
+・運転状態: 冷房運転にて吹出温度の体感異常なし。
+
+特記: PAC-5-2は設置後14年経過。部品保有期限の確認を管理部門へ依頼したい。</code></pre>
+<p class="small">確認ポイント: 「2週間後に再確認」「部品保有期限の確認依頼」が要フォロー事項に入るか/事務処理チェックで「号機表記」ではなく<b>「次回点検予定」の欠落</b>が検出されるか(サンプルには次回予定の記載がない)。</p>
+
+<h3>2-2. Dataverseに規程テーブルを作る(プロンプト③の準備・ここが面倒ポイント)</h3>
+<p>プロンプトのナレッジ(RAG)は<b>Dataverseテーブルのみ</b>対応(Salesforce等のコネクタはPower Automate専用)<span class="badge b-ok">公式確認済</span>。旅費規程をテーブル化する。</p>
+<ol>
+  <li>make.powerapps.com → 左ナビ「Tables(テーブル)」→「+ New table」→ 名前「<b>旅費規程</b>」。</li>
+  <li>列を追加: <b>条番号</b>(1行テキスト)/<b>項目</b>(1行テキスト)/<b>規定内容</b>(複数行テキスト)/<b>上限額</b>(1行テキスト ※通貨型でなくテキストにする——「実費」「上限なし」等の表記を扱うため、かつナレッジのフィルター属性対応型に収める)。</li>
+  <li>行を登録(サンプル規程・そのまま入力):</li>
+</ol>
+<div class="tw"><table>
+  <tr><th>条番号</th><th>項目</th><th>規定内容</th><th>上限額</th></tr>
+  <tr><td>第5条1項</td><td>国内日帰り出張の交通費</td><td>公共交通機関の実費を支給する。特急・新幹線は片道100km以上の場合に利用できる。グリーン車は利用不可。</td><td>実費</td></tr>
+  <tr><td>第5条2項</td><td>タクシー利用</td><td>公共交通機関の利用が困難な場合(早朝深夜、重量物運搬、現場直行で最寄駅から2km超)に限り利用できる。利用時は理由を精算時に記載する。</td><td>実費(理由記載必須)</td></tr>
+  <tr><td>第6条1項</td><td>宿泊費(国内)</td><td>宿泊を伴う出張では宿泊料として1泊あたり上限額まで実費支給する。上限超過は事前承認がある場合を除き自己負担。</td><td>12,000円/泊</td></tr>
+  <tr><td>第6条2項</td><td>日当</td><td>宿泊を伴う出張は1日あたり2,000円、日帰り出張で片道50km以上の場合は1,000円を支給する。</td><td>2,000円/日</td></tr>
+  <tr><td>第8条</td><td>会議費・交際費との区分</td><td>取引先との飲食を伴う支出は旅費でなく交際費として別途申請する。出張中の個人の食事代は日当に含まれ、別途精算不可。</td><td>—</td></tr>
+</table></div>
+
+<h3>2-3. プロンプト③「P03_旅費規程照合」(Dataverseナレッジ使用)</h3>
+<pre><code>あなたは空調設備工事会社の経理担当の補助者です。
+以下の経費申請の内容を、ナレッジとして与えられた旅費規程と照合し、
+「下書き判定」を作成してください。最終判断は必ず人間の経理担当者が
+行うため、あなたは判断材料の整理に徹してください。
+
+出力形式:
+1. 申請内容の整理(何を・いくら・いつ)
+2. 関係する規程条文(条番号と要旨)
+3. 照合結果: 各費目について「規程内 / 要確認 / 規程外の可能性」の
+   いずれかと、その理由(必ず条番号を引用する)
+4. 経理担当者への確認推奨事項
+
+注意: 規程に記載のない事項は「規程に記載なし。要確認」とし、
+自分の常識で判定しない。金額の計算が必要な場合は計算式も示す。
+
+経費申請の内容:
+/申請テキスト</code></pre>
+<ol>
+  <li>指示文の後、「/」→「<b>Knowledge(ナレッジ)</b>」セクションから<b>旅費規程</b>テーブルを選択し、条番号・項目・規定内容・上限額の列を追加する。<span class="badge b-ok">公式確認済</span>(取得は既定30件=今回の5行なら全件が対象になる)</li>
+  <li>入力変数「申請テキスト」(Text)を追加。</li>
+  <li>テスト用の申請サンプル(わざと論点を3つ仕込んである):</li>
+</ol>
+<pre><code>8/21(木) 千葉の△△現場立会いのため日帰り出張。
+・往路: 東京駅→現地最寄駅 電車 1,850円
+・帰路: 現地21時終了のため最寄駅までタクシー 3,200円(領収書あり)
+・昼食: 現場近くの定食屋 950円
+・夜: 現場責任者のB社高橋氏と反省会を兼ねて飲食 8,600円
+距離は片道約55km。日当の申請可否も確認したい。</code></pre>
+<p class="small">期待される照合: タクシー→第5条2項(深夜該当の可能性・理由記載必須)/昼食→第8条(日当に含まれ精算不可)/B社との飲食→第8条(交際費区分・旅費では規程外)/日当→第6条2項(片道50km以上の日帰り=1,000円該当)。この4論点が条番号付きで出れば合格。モデルをGPT-4.1 miniとGPT-5 chatで切り替えて判定品質を比較すると、モデル昇格の判断材料も取れる。</p>
+<div class="note"><b>ここまでで得たもの:</b> テキスト抽出(①)/整理+欠落検出(②)/RAG照合(③)という、管理部門系プロンプトの3大パターンを1つずつ実装した。3本とも「原文にないことを書かない」「最終判断は人間」の制約を指示文に織り込んである——参画先の監査環境(参照系・人が最終判断)にそのまま持ち込める書き方。</div>
+</section>
+
+<section id="step3">
+<h2><span class="step">Step 3</span>エージェント組込み — ボタン+チャット複合(所要: 2〜3時間)</h2>
+<h3>3-1. エージェント作成とプロンプトのツール登録</h3>
+<ol>
+  <li>Copilot Studio(<a href="https://copilotstudio.microsoft.com" target="_blank" rel="noopener">copilotstudio.microsoft.com</a>)で同じ環境を選択 → 新規エージェント「<b>管理部門ドキュメント支援(検証)</b>」を作成。</li>
+  <li>「<b>Tools(ツール)</b>」ページ →「<b>Add a tool(ツールの追加)</b>」→ 既存のP01〜P03を追加(種類一覧に「プロンプト」がある)。<span class="badge b-ok">公式確認済</span> 各ツールの「詳細情報」の説明文を丁寧に書く——生成オーケストレーションはこの説明文でツールを自動選択するため、ここが実質のルーティング設計になる。</li>
+  <li>各ツールの「<b>Completion(完了)</b>」は、P01(JSON)は「応答しない」(トピック側で整形)、P02/P03は「生成AIを使用して応答を記述する」から試す。プロンプト出力は<code>Output.predictionOutput.text</code>変数で参照できる。<span class="badge b-ok">公式確認済</span></li>
+</ol>
+<h3>3-2. ボタン誘導トピック(実戦投入済みの型を再現)</h3>
+<ol>
+  <li>トピック「メニュー」を作成し、Questionノードの選択肢を「①議事録を整理する/②点検報告書をレビューする/③経費申請を規程と照合する」の3ボタンに。</li>
+  <li>各分岐で「本文を貼り付けてください」とQuestionで受け → 「ノードの追加」→「<b>ツールの追加</b>」→ 対応するプロンプトを選択し、入力を「<b>カスタム値</b>」に切り替えて受け取った変数を明示的に渡す(AIによる動的入力にしない=決定論の芯を守る)。<span class="badge b-ok">公式確認済</span></li>
+  <li>チャット側(ボタンを使わない自由質問)は生成オーケストレーションに任せる——これで「ボタンでも聞けるし、チャットでも聞ける」複合UIになる。</li>
+</ol>
+<h3>3-3. テストと公開</h3>
+<ul>
+  <li>右側の<b>テストパネル</b>で3ルート全部を通す。<span class="badge b-free">テストパネル経由のプロンプト実行は無料</span><span class="badge b-ok">公式確認済</span></li>
+  <li>公開はTeams/M365 Copilotチャネルへ(M365 Copilotライセンスでのアクセスなら公開可——8月の実測と今回のLearn確認が一致。<b>試用版ライセンスは公開不可</b>なので注意)。公開後、本人のTeams/M365 Copilotから利用して動作確認。<span class="badge b-free">M365 Copilotライセンス本人の利用はNo charge</span></li>
+</ul>
+</section>
+
+<section id="step4">
+<h2><span class="step">Step 4</span>エージェントフロー連携と承認 — 人が最終確定(所要: 2時間)</h2>
+<h3>4-1. 設計(課金地図に従う)</h3>
+<div class="flow">
+エージェント(P01実行済み・JSON結果を保持)→ <b>「エージェントがフローを呼び出したとき」トリガーのエージェントフロー</b>にJSONテキストを渡す → フロー内で「JSONの解析」→ Apply to eachで宿題1件ずつ →(任意)承認アクション → SharePointリスト「議事録タスク」へ「項目の作成」→ 結果件数をエージェントへ返す
+</div>
+<ul>
+  <li><b>フロー内に「Run a prompt」ノードは置かない</b>(1章の設計原則)。プロンプト実行はエージェント側で完了しており、フローはテキスト(JSON)を受け取って書き戻すだけ——アクションはM365 Copilotライセンス利用でNo charge。<span class="badge b-ok">公式確認済</span></li>
+  <li>「人が最終確定」を入れる場合は、項目作成の前に承認コネクタ「<b>開始してテキストの承認を待機</b>」を挟み、「条件」で「結果」=「承認」の場合のみ作成する(公式の人間レビュー組込みパターン<span class="badge b-ok">公式確認済</span>)。承認はPower Automateポータルの「承認」>「受信済み」で処理。</li>
+  <li>トピック側は、フロー完了後に「登録した宿題の件数と、SharePointリストへのリンク」をメッセージ表示して完結。</li>
+</ul>
+<h3>4-2. 動作確認シナリオ</h3>
+<ol class="check">
+  <li>サンプル議事録を①で整理→宿題3件(見積回答/マニフェスト提出/テナント案内文)がJSONに出る</li>
+  <li>フロー実行→承認依頼が届く→承認→SharePointリストに3行が担当者・期限付きで作成される</li>
+  <li>却下した場合に行が作成されないこと</li>
+  <li>エージェントの完了メッセージに件数とリンクが出ること</li>
+</ol>
+</section>
+<section id="step5">
+<h2><span class="step">Step 5</span>費用境界の実測プロトコル(所要: 1〜2時間+観察)</h2>
+<p>ここがこの演習の独自価値。1章の地図の「理論値」を自分のテナントで実測し、記録を残す。<b>監視画面は2つ</b>: ①Power Automateポータル →「<b>Automation Center</b>」→ Monitor →「<b>AI Builder activity</b>」(実行ごとの入出力・消費クレジット・実行元[Power Automate/Power Apps/Copilot Studio/Quick Test]を表示、既定7日分)、②PPAC →「<b>Licensing</b>」→ Copilot Studio(消費サマリー)。<span class="badge b-ok">公式確認済</span></p>
+<div class="tw"><table>
+  <tr><th>#</th><th>実測項目</th><th>手順</th><th>予想(理論値)</th><th>結果記入欄</th></tr>
+  <tr><td>M1</td><td>プロンプトビルダー内テスト</td><td>P01をテスト実行→AI Builder activityの表示(Quick Test)と消費を確認</td><td>消費0(無料)。予測クレジット数の表示のみ</td><td>—</td></tr>
+  <tr><td>M2</td><td>テストパネル経由</td><td>エージェントのテストパネルから①を実行→消費を確認</td><td>消費0(無料)</td><td>—</td></tr>
+  <tr><td>M3</td><td>公開後の本人利用</td><td>TeamsのエージェントからP01〜P03を各1回→消費とPPAC側の表示を確認</td><td>No charge(M365 Copilot USL)</td><td>—</td></tr>
+  <tr><td>M4</td><td>エージェントフローのアクション</td><td>Step 4のフローを数回実行→フローアクション課金の有無</td><td>No charge(エージェント呼出トリガー)</td><td>—</td></tr>
+  <tr><td>M5</td><td><b>【実験】クラシックフローからのプロンプト実行</b></td><td>手動トリガーの別フローに「プロンプトを実行する」でP02を配置→実行</td><td><b>ブロック予想</b>(EntitlementNotAvailable / QuotaExceeded)=シードクレジット不在の実証</td><td>—</td></tr>
+  <tr><td>M6</td><td><b>【実験】エージェントフロー内のプロンプトノード</b></td><td>検証用エージェントフローに「AI capabilities」→「Run a prompt」でP02を配置→エージェント経由で実行</td><td><b>不明(公式記述が両義的)</b>: No chargeか、消費か、ブロックか——この実測が最大の成果物</td><td>—</td></tr>
+  <tr><td>M7</td><td>トークン数の把握</td><td>M6が動く場合、フロー式で<code>promptTokens</code>/<code>completionTokens</code>を取得しログ出力</td><td>入力にメタプロンプト約1,200トークンが加算されている</td><td>—</td></tr>
+  <tr><td>M8</td><td>モデル昇格の消費差</td><td>P03をGPT-4.1 mini→GPT-5 chatに変えてM2を再実行→予測クレジット表示の差を記録</td><td>Basic 0.1 vs Standard 1.5(15倍)/1Kトークン</td><td>—</td></tr>
+</table></div>
+<div class="warn"><b>実測の作法:</b> 各実測の前後でAI Builder activityのスクリーンショットを取り、日付・実行経路・消費値を記録表(Excel)に転記する。M5・M6でエラーが出たらエラーコード全文を記録——「ブロックされた事実」も費用境界の一次証拠。実行ログはDataverseの<b>AI Eventテーブル</b>に残る(System Administratorは全行閲覧可)。</div>
+</section>
+
+<section id="step6">
+<h2><span class="step">Step 6</span>統制設定の棚卸しチェックリスト(所要: 2時間)</h2>
+<p>参画先で最も喜ばれた「設定一覧・課題管理一覧」の型を、AIハブ領域で雛形化する。各項目を自分のテナントで実際に開いて現在値を記入する(=体で覚える)。<b>この表がそのまま参画先向け成果物の下書きになる。</b></p>
+<h3>6-1. テナント設定(PPAC &gt; Manage &gt; Tenant settings) <span class="badge b-ok">設定名は公式確認済</span></h3>
+<div class="tw"><table>
+  <tr><th>設定名(英語UI)</th><th>意味</th><th>既定</th><th>自環境の現在値</th><th>参画先での確認観点</th></tr>
+  <tr><td>Copilot Studio authors</td><td>Copilot Studioを使えるセキュリティグループの限定</td><td>未設定(全員可)</td><td>記入</td><td>作成者を誰に開放するかの入口統制</td></tr>
+  <tr><td>Publish Copilots with AI features</td><td>AI機能有効エージェントの公開可否</td><td>On</td><td>記入</td><td>公開統制の有無</td></tr>
+  <tr><td>AI Builder credits</td><td>未割当テナントクレジットの環境消費可否</td><td>On</td><td>記入</td><td>2026/11以降の課金事故防止</td></tr>
+  <tr><td>Data sharing for Dynamics 365 Copilot and Power Platform Copilot AI Features</td><td>入出力のMicrosoft人手レビュー共有</td><td><b>Off(既定無効)</b></td><td>記入</td><td>監査説明で必ず聞かれる項目</td></tr>
+  <tr><td>Environment routing</td><td>作成者を個人開発者環境へ自動誘導</td><td>Off</td><td>記入</td><td>既定環境の市民開発抑止の定石(セキュリティグループ指定可)</td></tr>
+</table></div>
+<h3>6-2. 環境設定(PPAC &gt; Manage &gt; Environments &gt; 環境 &gt; Settings)</h3>
+<div class="tw"><table>
+  <tr><th>設定</th><th>場所</th><th>既定</th><th>自環境の現在値</th><th>参画先での確認観点</th></tr>
+  <tr><td>Generative AI features(Move data across regions / Bing search / M365 services)</td><td>環境詳細のカード</td><td>—</td><td>記入</td><td>日本環境の生成AI利用の大前提。データ越境の説明責任</td></tr>
+  <tr><td>AI prompts</td><td>Settings &gt; Product &gt; Features(AI Builder配下)</td><td>On</td><td>記入</td><td>プロンプト機能の環境単位オンオフ(環境グループルールで公開するとロックされ環境管理者も変更不可)</td></tr>
+  <tr><td>Preview and experimental AI models</td><td>同Features</td><td>On</td><td>記入</td><td>実験段階モデル(Claude含む)の可否</td></tr>
+  <tr><td>External models</td><td>同Features</td><td>On(要M365側許可)</td><td>記入</td><td>Anthropic/Mistral/xAIの統制。EUデータ境界対象外等の説明材料</td></tr>
+  <tr><td>Copilot Studio agents(トランスクリプト)</td><td>同Features</td><td>On</td><td>記入</td><td>会話ログのDataverse保存と閲覧許可</td></tr>
+</table></div>
+<h3>6-3. 共有・監視・DLPの要点(課題管理一覧の初期行)</h3>
+<div class="tw"><table>
+  <tr><th>#</th><th>論点</th><th>確定事実</th><th>参画先での課題化</th></tr>
+  <tr><td>G1</td><td>プロンプトの共有統制</td><td>既定非公開。共有は「User(実行のみ)/Co-owner(編集・共有・削除可)」の2権限。組織全体共有UIの有無は<span class="badge b-ng">未確認</span></td><td>「誰が誰に共有しているか」の棚卸し手段を要確認(Agent Builderの共有制限ギャップの再来を防ぐ)</td></tr>
+  <tr><td>G2</td><td>DLPでのAI統制</td><td>AI Builder専用コネクタは存在せず<b>Dataverseコネクタの一部</b>=DLPでピンポイント遮断不可。機能側トグル(AI prompts等)が統制の主役</td><td>「DLPで止められるか」と聞かれたら「トグルとセキュリティロールで止める」が正答</td></tr>
+  <tr><td>G3</td><td>ユーザー単位の作成統制</td><td>Environment Maker=作成可/Basic User=実行のみ(共有された物)。カスタムロールでAI Builderテーブル権限を外せば作成抑止可</td><td>作成者を絞る場合のロール設計</td></tr>
+  <tr><td>G4</td><td>実行ログ</td><td>Dataverse AI Eventテーブル+「AI Builder activity」画面(入出力本文まで見える)。保持はDataverse一括削除ジョブで管理</td><td><b>入出力本文がログに残る</b>こと自体を利用者に周知するか(機微情報の入力ルール)</td></tr>
+  <tr><td>G5</td><td>Purview監査</td><td>Copilot Studioの管理・作成イベント(BotCreate等)と対話メタデータ(CopilotInteraction)は記録される。<b>プロンプト実行自体のPurview記録は</b><span class="badge b-ng">未確認</span></td><td>監査法人向け説明の証跡マップに反映</td></tr>
+  <tr><td>G6</td><td>費用の月次監視</td><td>PPAC &gt; Resources &gt; Capacity &gt; Add-ons「Download reports」でAI Builder消費を環境×ユーザー×日付でExcel出力可(30日分)</td><td>「気づいたら課金」防止の月次ルーチン化</td></tr>
+</table></div>
+</section>
+
+<section id="deploy">
+<h2>7. 参画先展開時の読み替えメモ</h2>
+<ul>
+  <li><b>RCM前提(基幹非連携)との整合:</b> 本パックの接続先はDataverse(規程テーブル)とSharePointのみ。imforce・帳票システム方面へのコネクタは一切使っていない——展開時も<b>この接続範囲を設計書に明記</b>し、「参照系のみ・人が最終確定(承認アクション)」の構造を証跡として残す。</li>
+  <li><b>費用説明:</b> 「M365 Copilotライセンス保有者がエージェント経由で使う限り追加費用なし(公式レート表全行No charge・フェアユース制限あり)」+Step 5の実測記録が、管理部門の「どういう費用になるか」への完全回答になる。<b>2026年11月のシードクレジット削除で他部門のPower Apps/Automate直接利用が突然ブロックされ得る</b>点は、先回りの注意喚起材料。</li>
+  <li><b>モデル選定:</b> 既定はGPT-4.1 mini(Basic・Azure OpenAIホスト)。Claude系はAnthropicホスト(Microsoft外・実験段階・EUデータ境界対象外)のため、参画先ではExternal modelsをオフにして「マネージドモデルのみ」とするのが監査説明上は無難——という判断材料を棚卸し表に添える。</li>
+  <li><b>Deepreneur実証との重複確認:</b> 社内ナレッジチャットボットの実証(2023年末発表)が生きているかを展開前に確認(競合・重複回避)。</li>
+  <li><b>静かな導入の作法:</b> 展開は「話題を出した社員への個別お披露目→口コミ」で。プロンプトライブラリ(公式テンプレート集)の場所を教えるだけでも、AIハブに興味がある層への最初のお膳立てになる。</li>
+</ul>
+</section>
+
+<section id="unverified">
+<h2>8. 未確認事項(実測で埋める項目)</h2>
+<ul>
+  <li><b>M6(最重要):</b> エージェントフロー内の「Run a prompt」がM365 Copilot USLのNo charge対象になるか(公式記述が両義的。「エージェントフロー内のプロンプトは常にCopilotクレジット消費」と「エージェントが呼び出すツールはUSLに含まれる」の適用関係)。</li>
+  <li>開発者環境でのプロンプト作成・実行の可否(公式要件はDataverse+リージョン+クレジットのみで環境種別の記述なし)。</li>
+  <li>日本語UIでの正式メニュー名(本書は英語版Learn準拠。「AIハブ」「プロンプトを実行する」等の確認済み日本語名以外は実機で確認)。</li>
+  <li>Claude系モデルを使うためのM365管理センター側の許可手順の実UI。プロンプトの「組織全体共有」オプションの有無。プロンプトのバージョン履歴機能の有無。</li>
+  <li>SharePoint「ファイル コンテンツの取得」出力を(フロー内)プロンプトのドキュメント入力へ渡す際の形式(公式例はメール添付のみ。Base64変換の要否は実機検証)。</li>
+  <li>プロンプト実行自体のPurview監査ログ記録の有無。プリペイドパックの日本円価格。M365 CopilotのNo chargeに適用されるフェアユース制限の具体値(非公開)。</li>
+</ul>
+</section>
+
+<section id="sources">
+<h2>9. 主要出典(Microsoft Learn・2026年8月時点)</h2>
+<ul class="small">
+  <li>プロンプト作成: <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/create-custom-prompt" target="_blank" rel="noopener">Create a custom prompt</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-inputs-prompt" target="_blank" rel="noopener">Add inputs(入力と制限)</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/use-your-own-prompt-data" target="_blank" rel="noopener">Use your own data(Dataverseナレッジ)</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/process-responses-json-output" target="_blank" rel="noopener">JSON output</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/prompt-model-settings" target="_blank" rel="noopener">Model settings(モデル一覧・課金階層)</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/prompt-library" target="_blank" rel="noopener">Prompt library</a></li>
+  <li>課金: <a href="https://learn.microsoft.com/en-us/ai-builder/endofaibcredits" target="_blank" rel="noopener">End of AI Builder credits(2026-11-01)</a> ／ <a href="https://learn.microsoft.com/en-us/ai-builder/administer-licensing" target="_blank" rel="noopener">Licensing overview(レート表)</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management" target="_blank" rel="noopener">Billing rates(M365 Copilot No charge表)</a> ／ <a href="https://learn.microsoft.com/en-us/ai-builder/message-management" target="_blank" rel="noopener">Copilot Credit consumption rules(無料/有料の境界)</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/pay-as-you-go/copilot-capacity-packs" target="_blank" rel="noopener">Prepaid packs vs PAYG</a></li>
+  <li>利用経路: <a href="https://learn.microsoft.com/ja-jp/ai-builder/use-a-custom-prompt-in-flow" target="_blank" rel="noopener">フローでの利用(「プロンプトを実行する」・承認組込み)</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-tools-custom-agent" target="_blank" rel="noopener">Add tools to agent(ツール構成)</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/nlu-prompt-node" target="_blank" rel="noopener">Prompt node</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/distribute-prompt" target="_blank" rel="noopener">ALM(ソリューション移送)</a></li>
+  <li>統制: <a href="https://learn.microsoft.com/en-us/ai-builder/administer" target="_blank" rel="noopener">Administer AI Builder(トグル群)</a> ／ <a href="https://learn.microsoft.com/en-us/power-platform/admin/geographical-availability-copilot" target="_blank" rel="noopener">Generative AI features(データ移動)</a> ／ <a href="https://learn.microsoft.com/en-us/power-platform/admin/allow-llm-generative-responses" target="_blank" rel="noopener">External models(Anthropic等)</a> ／ <a href="https://learn.microsoft.com/en-us/power-platform/admin/tenant-settings" target="_blank" rel="noopener">Tenant settings</a> ／ <a href="https://learn.microsoft.com/en-us/ai-builder/activity-monitoring" target="_blank" rel="noopener">AI Builder activity(実行ログ)</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-logging-copilot-studio" target="_blank" rel="noopener">Purview監査</a> ／ <a href="https://learn.microsoft.com/en-us/power-platform/admin/default-environment-routing" target="_blank" rel="noopener">Environment routing</a></li>
+  <li>公式パターン: <a href="https://learn.microsoft.com/ja-jp/power-platform/architecture/reference-architectures/ai-document-processing" target="_blank" rel="noopener">AI Builderドキュメント処理 参照アーキテクチャ(human in the loop)</a> ／ <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/share-your-prompt" target="_blank" rel="noopener">Share your prompt(共有権限)</a></li>
+</ul>
+</section>
+
+</main>
+<footer>
+  <p>本手順書は2026-08-29時点のMicrosoft Learn公式ドキュメント(英語版中心)に基づく。Microsoft側のUI・課金は変更が速いため、実施時に差異があれば「未確認事項」章の実測対象として記録すること。参画先での展開時は9章の読み替えメモを参照。外部リンクは新しいタブで開く。</p>
+</footer>
+</body>
+</html>
